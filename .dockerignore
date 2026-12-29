@@ -37,3 +37,8 @@ src/test/
 
 # Keep the Maven wrapper jar -- mvnw needs it inside the build container.
 !.mvn/wrapper/maven-wrapper.jar
+
+# Local settings and database exports
+.claude/
+*.sql
+!src/main/resources/**/*.sql

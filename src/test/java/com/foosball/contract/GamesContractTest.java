@@ -60,11 +60,11 @@ class GamesContractTest extends ContractSuite {
 
     @Test
     void getGamesByPlayerName_returnsArrayEvenWhenEmpty() {
-        // Pick a player that is known to have games (Thomas appears in
+        // Pick a player that is known to have games (Nora appears in
         // games-alltime.json). Even if the player overload returns [] for
-        // some names — we observed empty for "Carsten" — the response
+        // some names — we observed empty for "Kai" — the response
         // shape and status must hold.
-        for (String name : List.of("Thomas", "Joan", "Jens", "Carsten")) {
+        for (String name : List.of("Nora", "Bea", "Faye", "Kai")) {
             JsonNode body = given()
                     .when().get("/games/" + name)
                     .then()
@@ -83,8 +83,8 @@ class GamesContractTest extends ContractSuite {
     void postGame_acceptsArrayWrappedSingletonAndReturnsNewGameIds() {
         // Body wraps a single game in an array, mirroring the FoosballUnity
         // ReportGameForm payload. Players exist in the captured fixture.
-        String body = "[{\"player_red_1\":\"Thomas\",\"player_red_2\":\"Joan\","
-                + "\"player_blue_1\":\"Jens\",\"player_blue_2\":\"Allan\","
+        String body = "[{\"player_red_1\":\"Nora\",\"player_red_2\":\"Bea\","
+                + "\"player_blue_1\":\"Faye\",\"player_blue_2\":\"Uma\","
                 + "\"lastUpdated\":\"2026-05-10 21:00:00.0\","
                 + "\"match_winner\":\"red\",\"points_at_stake\":25,\"winning_table\":1}]";
 
@@ -112,8 +112,8 @@ class GamesContractTest extends ContractSuite {
     void postGame_oneVone_acceptsJsonNullBackSlotsAndStoresNullStringSentinels() {
         // 1v1 game: back-row slots arrive as JSON null and must be stored as
         // the literal "null" string (tbl_fights.player_*_2 is NOT NULL).
-        String body = "[{\"player_red_1\":\"Lars\",\"player_red_2\":null,"
-                + "\"player_blue_1\":\"Joan\",\"player_blue_2\":null,"
+        String body = "[{\"player_red_1\":\"Ada\",\"player_red_2\":null,"
+                + "\"player_blue_1\":\"Bea\",\"player_blue_2\":null,"
                 + "\"lastUpdated\":\"2026-05-14 17:00:00.0\","
                 + "\"match_winner\":\"red\",\"points_at_stake\":25,\"winning_table\":2}]";
 
@@ -156,8 +156,8 @@ class GamesContractTest extends ContractSuite {
     @Test
     void putGame_replacesEditableFields_preservesIdAndTimestamp() {
         // Insert a fresh game we can mutate without polluting the suite.
-        String insertBody = "[{\"player_red_1\":\"Lars\",\"player_red_2\":\"Joan\","
-                + "\"player_blue_1\":\"Michael\",\"player_blue_2\":\"John\","
+        String insertBody = "[{\"player_red_1\":\"Ada\",\"player_red_2\":\"Bea\","
+                + "\"player_blue_1\":\"Cleo\",\"player_blue_2\":\"Dina\","
                 + "\"lastUpdated\":\"2026-05-22 00:00:00.0\","
                 + "\"match_winner\":\"red\",\"points_at_stake\":25,\"winning_table\":1}]";
         String id = given()
@@ -168,8 +168,8 @@ class GamesContractTest extends ContractSuite {
                 .extract().body().jsonPath().getString("newGameIDs[0]");
 
         String putBody = "{\"id\":" + id + ","
-                + "\"player_red_1\":\"Lars\",\"player_red_2\":\"Joan\","
-                + "\"player_blue_1\":\"Michael\",\"player_blue_2\":\"John\","
+                + "\"player_red_1\":\"Ada\",\"player_red_2\":\"Bea\","
+                + "\"player_blue_1\":\"Cleo\",\"player_blue_2\":\"Dina\","
                 + "\"lastUpdated\":\"2099-12-31 23:59:59.0\","
                 + "\"match_winner\":\"blue\",\"points_at_stake\":42,\"winning_table\":3}";
         JsonNode updated = given()
@@ -205,8 +205,8 @@ class GamesContractTest extends ContractSuite {
 
     @Test
     void deleteGame_softDeletes_removesFromListAndStats() {
-        String insertBody = "[{\"player_red_1\":\"Lars\",\"player_red_2\":\"Joan\","
-                + "\"player_blue_1\":\"Michael\",\"player_blue_2\":\"John\","
+        String insertBody = "[{\"player_red_1\":\"Ada\",\"player_red_2\":\"Bea\","
+                + "\"player_blue_1\":\"Cleo\",\"player_blue_2\":\"Dina\","
                 + "\"lastUpdated\":\"2026-05-22 00:00:00.0\","
                 + "\"match_winner\":\"red\",\"points_at_stake\":7,\"winning_table\":1}]";
         String id = given()

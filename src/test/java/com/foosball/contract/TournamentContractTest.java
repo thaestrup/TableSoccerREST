@@ -35,14 +35,14 @@ class TournamentContractTest extends ContractSuite {
     private static final String REQUEST_BODY = "{"
             + "\"numberOfGames\":2,"
             + "\"players\":["
-            + player("Joan", true, "2016-10-09 17:46:36.0", "")
-            + "," + player("Jens", true, "2016-10-09 07:46:36.0", "")
-            + "," + player("John", true, "2016-10-09 03:46:36.0", "")
-            + "," + player("Michael", true, "2016-10-09 17:46:36.0", "")
-            + "," + player("Daniel", true, "2016-10-09 03:46:36.0", "")
-            + "," + player("Nikolaj", true, "2016-10-09 17:46:36.0", "")
-            + "," + player("Lars", true, "2016-10-10 15:46:36.0", "")
-            + "," + player("Carsten", true, "2016-10-09 19:46:36.0", "")
+            + player("Bea", true, "2016-10-09 17:46:36.0", "")
+            + "," + player("Faye", true, "2016-10-09 07:46:36.0", "")
+            + "," + player("Dina", true, "2016-10-09 03:46:36.0", "")
+            + "," + player("Cleo", true, "2016-10-09 17:46:36.0", "")
+            + "," + player("Gus", true, "2016-10-09 03:46:36.0", "")
+            + "," + player("Enzo", true, "2016-10-09 17:46:36.0", "")
+            + "," + player("Ada", true, "2016-10-10 15:46:36.0", "")
+            + "," + player("Kai", true, "2016-10-09 19:46:36.0", "")
             + "]}";
 
     private static String player(String name, boolean ready, String oprettet, String tag) {

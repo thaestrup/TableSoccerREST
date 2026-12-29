@@ -11,7 +11,7 @@ audit at `../FRONTEND-USAGE.md`.
 The frontend lives in the sibling repo:
 
 ```
-git clone https://github.com/nlkolbe/FoosballUnity.git ../FoosballUnity
+git clone https://github.com/thaestrup/FoosballUnity.git ../FoosballUnity
 ```
 
 That repo also hosts `docker-compose.yml` orchestrating the full stack
@@ -33,7 +33,8 @@ TableSoccerREST/
 │   │   └── config/                      Health checks, etc.
 │   ├── resources/
 │   │   ├── application.properties       port 5051, MariaDB, CORS, Flyway, OpenAPI
-│   │   └── db/migration/                V1 schema, V2 indices, V3 dev seed
+│   │   └── db/migration/                schema and default settings
+│   │   └── db/dev-seed/                 invented players, dev and test only
 │   └── docker/
 │       ├── Dockerfile.jvm               temurin:21 multi-stage (~310 MB)
 │       └── Dockerfile.native            Mandrel multi-stage → micro-image (~50 MB)
@@ -41,6 +42,16 @@ TableSoccerREST/
     ├── api/                             @QuarkusTest smoke tests
     └── contract/                        RestAssured parity suite (legacy ↔ Quarkus)
 ```
+
+Security
+--------
+
+**Run this on a trusted network only.** The API has no login: anyone who can
+reach port 5051 can read every player and photo, and change or delete all
+data. `ALLOWED_ORIGINS` only limits browsers and does not replace a login. To
+use it from outside, put it behind a reverse proxy that requires one.
+
+Uploaded photos have embedded metadata, including GPS position, removed.
 
 Run as part of the full stack
 -----------------------------
@@ -112,7 +123,7 @@ Swagger UI paths are documented under "API documentation" below.
 To run against an external MariaDB instead of Dev Services, set:
 
 ```
-export DB_URL=jdbc:mariadb://localhost:3306/nykreditfoosballunity?useSsl=false
+export QUARKUS_DATASOURCE_JDBC_URL='jdbc:mariadb://localhost:3306/nykreditfoosballunity?useSsl=false'
 export DB_USER=football
 export DB_PASSWORD=football
 ./mvnw quarkus:dev -Dquarkus.datasource.devservices.enabled=false
@@ -132,6 +143,10 @@ Two suites:
 The contract suite is hostable: change `-Dcontract.baseUrl` to point at
 either backend (legacy on 5050 if running, new on 5051). Identical pass/fail
 is the migration's parity gate.
+
+The contract suite expects players. On a new database, load the invented ones
+first with `src/main/resources/db/dev-seed/R__dev_players.sql`. It writes test
+data, so don't point it at a database you care about.
 
 Endpoints
 ---------
@@ -158,15 +173,12 @@ from the JAX-RS annotations on each resource — no maintenance overhead.
 
 - **`http://localhost:5051/openapi`** — OpenAPI 3 spec in YAML.
   Append `?format=json` for JSON.
-- **`http://localhost:5051/swagger-ui`** — interactive Swagger UI.
-  Send requests, inspect schemas, browse the surface.
+- **`http://localhost:5051/swagger-ui`** — interactive Swagger UI, in dev
+  mode only. To include it in a build, set
+  `quarkus.swagger-ui.always-include=true`.
 
 Both paths are configured in `src/main/resources/application.properties`
-(`quarkus.smallrye-openapi.path`, `quarkus.swagger-ui.path`). Swagger UI
-is included in production builds (`quarkus.swagger-ui.always-include=true`)
-because this service runs on a private network — no risk of leaking the
-admin interface. Set this to `false` and gate by profile if that ever
-changes.
+(`quarkus.smallrye-openapi.path`, `quarkus.swagger-ui.path`).
 
 To enrich the generated spec (descriptions, response examples, tag
 groupings), add MicroProfile OpenAPI annotations on resource methods:

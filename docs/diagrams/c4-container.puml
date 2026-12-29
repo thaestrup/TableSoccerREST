@@ -34,7 +34,7 @@ end note
 note right of db
   Schema owned by Flyway migrations under
   src/main/resources/db/migration/.
-  V1 init, V2 indices, V3 dev seed.
+  Schema and default settings.
   No more runtime CREATE TABLE.
 end note
 
