@@ -27,7 +27,7 @@ Container_Boundary(backend, "Backend (Quarkus 3.35)") {
 
     ComponentDb(playerEntity,         "Player / Game / ConfigurationItem / TimerState",  "Panache entities (Hibernate ORM)", "tbl_players / tbl_fights / tbl_configuration / tbl_timer.")
 
-    Component(flyway,                 "Flyway migrations",                "src/main/resources/db/migration/",            "V1 schema init, V2 indices, V3 dev seed. Runs on startup.")
+    Component(flyway,                 "Flyway migrations",                "src/main/resources/db/migration/",            "Schema and default settings. Runs on startup.")
     Component(health,                 "Health & Metrics",                 "SmallRye Health + Micrometer + OpenAPI",      "GET /q/health/{live,ready}, /q/metrics, /q/openapi, /q/swagger-ui.")
     Component(corsFilter,             "CORS filter",                      "Quarkus built-in",                            "Configured via quarkus.http.cors.* — replaces the per-handler header soup in legacy code.")
 }

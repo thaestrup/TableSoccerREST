@@ -47,3 +47,7 @@ nb-configuration.xml
 # Rendered PlantUML artifacts (sources stay tracked, PNG/SVG are regenerated)
 docs/diagrams/*.png
 docs/diagrams/*.svg
+
+# Database exports and backups contain personal data
+/*-export-*.sql
+/*-backup-*.sql

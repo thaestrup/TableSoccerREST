@@ -308,6 +308,15 @@ class PlayersContractTest extends ContractSuite {
     }
 
     @Test
+    @Order(22)
+    void photo_bodyNotMatchingContentTypeReturns415() {
+        ensurePlayer(PHOTO_PLAYER);
+        given().header("Content-Type", "image/jpeg").body(tinyPngBytes())
+                .when().put("/players/" + PHOTO_PLAYER + "/photo")
+                .then().statusCode(415);
+    }
+
+    @Test
     @Order(23)
     void photo_overSizeReturns413() {
         ensurePlayer(PHOTO_PLAYER);

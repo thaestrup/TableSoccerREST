@@ -30,10 +30,10 @@ class PlayersResourceTest {
     @Test
     void getsByName() {
         given()
-                .when().get("/players/Carsten")
+                .when().get("/players/Kai")
                 .then()
                 .statusCode(200)
-                .body("name", equalTo("Carsten"))
+                .body("name", equalTo("Kai"))
                 .body("registeredRFIDTag", equalTo(""));
     }
 

@@ -6,6 +6,7 @@ import com.foosball.domain.PlayerPhoto;
 import com.foosball.dto.PlayerDto;
 import com.foosball.dto.PlayerMapper;
 import com.foosball.dto.RenameRequest;
+import com.foosball.service.PhotoSanitizer;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.ClientErrorException;
@@ -36,10 +37,11 @@ import java.util.stream.Collectors;
  *       name (any of the four slot columns) are updated in the same
  *       transaction.</li>
  *   <li>{@code GET /players/{name}/photo} — returns the player's photo bytes
- *       with the original {@code Content-Type}. 404 if no photo set.</li>
+ *       without embedded metadata. 404 if no photo set.</li>
  *   <li>{@code PUT /players/{name}/photo} — uploads a photo. Body is the raw
  *       image bytes; {@code Content-Type} must be {@code image/jpeg},
- *       {@code image/png}, or {@code image/webp}. Max 2 MB.</li>
+ *       {@code image/png}, or {@code image/webp} and match the bytes. Max
+ *       2 MB. Embedded metadata such as GPS position is removed.</li>
  *   <li>{@code DELETE /players/{name}/photo} — clears the photo.</li>
  *   <li>{@code DELETE /players/{name}} — removes the player row. Game rows in
  *       {@code tbl_fights} that reference the name are unaffected; the
@@ -150,8 +152,10 @@ public class PlayersResource {
         if (ph == null) {
             throw new NotFoundException();
         }
-        return Response.ok(ph.photo)
-                .type(ph.photoMime)
+        PhotoSanitizer.Photo clean = PhotoSanitizer.sanitize(ph.photo)
+                .orElseThrow(NotFoundException::new);
+        return Response.ok(clean.bytes())
+                .type(clean.mime())
                 .header("Cache-Control", "private, max-age=60")
                 .build();
     }
@@ -178,6 +182,11 @@ public class PlayersResource {
                     "unsupported content-type: " + mime,
                     Response.Status.UNSUPPORTED_MEDIA_TYPE);
         }
+        PhotoSanitizer.Photo clean = PhotoSanitizer.sanitize(bytes)
+                .filter(photo -> photo.mime().equals(mime))
+                .orElseThrow(() -> new ClientErrorException(
+                        "body is not a valid " + mime,
+                        Response.Status.UNSUPPORTED_MEDIA_TYPE));
         Player p = Player.find("name", name).firstResult();
         if (p == null) {
             throw new NotFoundException();
@@ -188,12 +197,12 @@ public class PlayersResource {
             ph = new PlayerPhoto();
             ph.playerId = p.id;
         }
-        ph.photo = bytes;
+        ph.photo = clean.bytes();
         ph.photoMime = mime;
         if (isNew) {
             ph.persist();
         }
-        return Response.ok("uploadPhoto: " + name + ", bytes: " + bytes.length)
+        return Response.ok("uploadPhoto: " + name + ", bytes: " + clean.bytes().length)
                 .type(MediaType.TEXT_PLAIN).build();
     }
 
