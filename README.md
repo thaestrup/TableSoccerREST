@@ -2,7 +2,7 @@ TableSoccerREST (Quarkus port)
 ==============================
 
 Backend REST API for the foosball / table soccer tournament organizer.
-Quarkus 3.35 / Java 21 / MariaDB / Hibernate-ORM-Panache / Flyway.
+Quarkus 3.40 LTS / Java 21 / MariaDB / Hibernate-ORM-Panache / Flyway.
 
 Replaces an earlier Ratpack 1.6 / Groovy 2.5 implementation. The migration
 plan, scope cuts, and status live at `../MIGRATION-PLAN.md`. Frontend usage
@@ -22,7 +22,7 @@ Layout
 
 ```
 TableSoccerREST/
-├── pom.xml                              Quarkus 3.35.2, Java 21
+├── pom.xml                              Quarkus 3.40.2.1, Java 21
 ├── mvnw, .mvn/                          Maven wrapper
 ├── src/main/
 │   ├── java/com/foosball/
