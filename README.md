@@ -1,6 +1,12 @@
 TableSoccerREST (Quarkus port)
 ==============================
 
+> [!TIP]
+> **Just want to run the app?** You don't need this repo or any source code.
+> Follow [**Run it** in FoosballUnity](https://github.com/thaestrup/FoosballUnity#-run-it):
+> one file and one command start the web app, this backend and the database
+> from public container images.
+
 Backend REST API for the foosball / table soccer tournament organizer.
 Quarkus 3.40 LTS / Java 21 / MariaDB / Hibernate-ORM-Panache / Flyway.
 
@@ -75,7 +81,7 @@ Registry by `.github/workflows/docker-publish.yml`. The JVM image is at:
 
 ```
 ghcr.io/thaestrup/tablesoccerrest:latest      # most recent release
-ghcr.io/thaestrup/tablesoccerrest:1.0.0       # specific version
+ghcr.io/thaestrup/tablesoccerrest:1.1.0       # specific version
 ```
 
 Pull and run against an external MariaDB:
@@ -93,18 +99,13 @@ Flyway migrates the schema on startup, so the DB only needs to exist and be
 reachable — empty is fine. The container exposes `5051`; health endpoints
 `/q/health/ready` and `/q/health/live` are suitable for orchestrator probes.
 
-If the package is private (GHCR's default for new packages), authenticate
-first with a personal access token that has the `read:packages` scope:
-
-```
-echo $GHCR_TOKEN | podman login ghcr.io -u <github-username> --password-stdin
-```
+The image is public, so no login is needed to pull it.
 
 Cutting a release: tag the commit and push the tag — the workflow does the
 rest.
 
 ```
-git tag v1.0.0 && git push origin v1.0.0
+git tag vX.Y.Z && git push origin vX.Y.Z
 ```
 
 Run standalone (dev mode)
